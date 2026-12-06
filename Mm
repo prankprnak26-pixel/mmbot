@@ -1,0 +1,78 @@
+const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+
+const client = new Client({
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent
+    ]
+});
+
+const PREFIX = '$';
+
+// 💬 $mminfo command
+client.on('messageCreate', async (message) => {
+    if (message.author.bot) return;
+    if (!message.content.startsWith(PREFIX)) return;
+
+    const args = message.content.slice(PREFIX.length).trim().split(/ +/);
+    const command = args.shift().toLowerCase();
+
+    if (command === 'mminfo') {
+        const embed = new EmbedBuilder()
+            .setColor(0x5865F2)
+            .setTitle('📋 Middleman Information')
+            .setDescription(`
+**• What is a MM?**
+A MM is a trusted member of our server handpicked by server owners.
+MM's are required to follow Discord's Terms of Service.
+
+**How does middleman work?**
+:x: Example: Trade is NFR Crow for Robux.
+1️⃣ Seller gives NFR Crow to middleman
+2️⃣ Buyer pays seller robux (After middleman confirms receiving pet)
+3️⃣ Middleman gives buyer NFR Crow (After seller confirmed receiving robux)
+
+**NOTES:**
+• You must both agree on the deal before using a middleman. Troll tickets will have consequences.
+• Specify what you're trading (e.g. FR Frost Dragon in Adopt Me > $20 USD LTC). Don't just put "adopt me" in the embed.
+            `)
+            .setFooter({ text: 'Please select an option below' })
+            .setTimestamp();
+
+        // Buttons
+        const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId('mm_understand')
+                .setLabel('✅ I understand')
+                .setStyle(ButtonStyle.Success),
+            new ButtonBuilder()
+                .setCustomId('mm_dont_understand')
+                .setLabel("❌ I don't understand")
+                .setStyle(ButtonStyle.Danger)
+        );
+
+        await message.channel.send({ embeds: [embed], components: [row] });
+    }
+});
+
+// 🔘 Button click handler
+client.on('interactionCreate', async (interaction) => {
+    if (!interaction.isButton()) return;
+
+    if (interaction.customId === 'mm_understand') {
+        await interaction.reply({
+            content: `${interaction.user} clicked ✅ **I understand**`,
+            allowedMentions: { users: [interaction.user.id] }
+        });
+    }
+
+    if (interaction.customId === 'mm_dont_understand') {
+        await interaction.reply({
+            content: `${interaction.user} clicked ❌ **I don't understand** — A staff member will help you shortly!`,
+            allowedMentions: { users: [interaction.user.id] }
+        });
+    }
+});
+
+client.login('MTU3ODc3NzI5MDE2MTEzNTY2OA.Gogbbz.ZBRKIXIwDJ-iW-qlZ7NN8P5PEL1Owv2m4O3uZ0');
